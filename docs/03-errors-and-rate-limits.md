@@ -2,7 +2,9 @@
 
 ## Exceptions
 
-Every exception extends `Akira\Hetzner\Exceptions\HetznerException`, which exposes the HTTP `status`, the Hetzner `errorCode` and the error `details`. The message is the one Hetzner sent. The token never appears in a message.
+Every exception extends `Akira\Hetzner\Exceptions\HetznerException`, which exposes the HTTP `status`, the Hetzner `errorCode` and the error `details`. When Hetzner sends an error body, the message is the one Hetzner wrote; otherwise the package supplies a short message of its own. The token never appears in a message, and a `ConnectionFailedException` does not chain the underlying HTTP exception, because that exception carries the request headers.
+
+The client hides its token from `dump()`, `dd()` and `print_r()`, and refuses to be serialized. Pass the token to a queued job, encrypted, and call `withToken()` inside the job instead of storing a `Hetzner` instance on it.
 
 | Exception | When |
 |-----------|------|

@@ -7,7 +7,11 @@ use Akira\Hetzner\Exceptions\ConnectionFailedException;
 use Akira\Hetzner\Exceptions\MissingTokenException;
 use Akira\Hetzner\Exceptions\NotFoundException;
 use Akira\Hetzner\Exceptions\ServerErrorException;
+use Akira\Hetzner\Hetzner;
 use Akira\Hetzner\Http\HetznerClient;
+use Akira\Hetzner\Http\Paginator;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -86,17 +90,17 @@ it('does not retry a 404', function (): void {
     Http::assertSentCount(1);
 });
 
-it('wraps a connection failure without leaking the token', function (): void {
+it('drops the connection failure chain that carries the request headers', function (): void {
     $attempts = 0;
     Http::fake(function () use (&$attempts): never {
         $attempts++;
 
-        throw new ConnectionException('cURL error 28: timed out');
+        throw new ConnectionException('cURL error 28: timed out', 0, new ConnectException('cURL error 28: timed out', new GuzzleRequest('GET', 'https://api.hetzner.cloud/v1/servers', ['Authorization' => 'Bearer test-token'])));
     });
 
     expect(fn (): array => hetznerClient()->get('/servers'))->toThrow(
         function (ConnectionFailedException $thrown): void {
-            expect($thrown->getPrevious())->toBeInstanceOf(ConnectionException::class)
+            expect($thrown->getPrevious())->toBeNull()
                 ->and($thrown->getMessage())->not->toContain('test-token');
         },
     );
@@ -133,4 +137,15 @@ it('repeats the query key for list values', function (): void {
     hetznerClient()->get('/servers', ['status' => ['running', 'off'], 'name' => 'web 1', 'page' => 2]);
 
     Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.hetzner.cloud/v1/servers?status=running&status=off&name=web%201&page=2');
+});
+
+it('hides the token from dumps', function (): void {
+    $client = hetznerClient('secret-token');
+
+    expect(print_r($client, true))->not->toContain('secret-token')
+        ->and(print_r(new Hetzner($client, new Paginator()), true))->not->toContain('secret-token');
+});
+
+it('refuses to be serialized', function (): void {
+    expect(fn (): string => serialize(hetznerClient('secret-token')))->toThrow(LogicException::class);
 });

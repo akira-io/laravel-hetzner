@@ -16,6 +16,8 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Pipeline\Pipeline;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
+use LogicException;
+use SensitiveParameter;
 use Throwable;
 use UnexpectedValueException;
 
@@ -28,6 +30,7 @@ final class HetznerClient implements HetznerClientContract
     private ?RateLimit $rateLimit = null;
 
     public function __construct(
+        #[SensitiveParameter]
         private readonly ?string $token,
         private readonly string $baseUrl,
         private readonly int $timeout,
@@ -36,12 +39,28 @@ final class HetznerClient implements HetznerClientContract
         private readonly int $retrySleepMs,
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return ['baseUrl' => $this->baseUrl, 'token' => '[hidden]', 'rateLimit' => $this->rateLimit];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        throw new LogicException('A Hetzner client holds an API token and cannot be serialized.');
+    }
+
     public function get(string $path, array $query = []): array
     {
         try {
             $response = $this->request()->get($path, $this->queryString($query));
-        } catch (ConnectionException $connectionException) {
-            throw new ConnectionFailedException('Could not reach the Hetzner API.', previous: $connectionException);
+        } catch (ConnectionException) {
+            throw new ConnectionFailedException('Could not reach the Hetzner API.');
         }
 
         $apiResponse = resolve(Pipeline::class)
@@ -56,7 +75,7 @@ final class HetznerClient implements HetznerClientContract
         return $apiResponse->json();
     }
 
-    public function withToken(string $token): static
+    public function withToken(#[SensitiveParameter] string $token): static
     {
         return new self($token, $this->baseUrl, $this->timeout, $this->connectTimeout, $this->retryTimes, $this->retrySleepMs);
     }

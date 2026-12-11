@@ -11,6 +11,7 @@ use Akira\Hetzner\Resources\ActionResource;
 use Akira\Hetzner\Resources\LocationResource;
 use Akira\Hetzner\Resources\ServerResource;
 use Akira\Hetzner\Resources\ServerTypeResource;
+use SensitiveParameter;
 
 final readonly class Hetzner
 {
@@ -19,7 +20,7 @@ final readonly class Hetzner
         private Paginator $paginator,
     ) {}
 
-    public function withToken(string $token): self
+    public function withToken(#[SensitiveParameter] string $token): self
     {
         return new self($this->client->withToken($token), $this->paginator);
     }
