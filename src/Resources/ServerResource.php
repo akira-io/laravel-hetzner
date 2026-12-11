@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Akira\Hetzner\Resources;
 
 use Akira\Hetzner\Contracts\HetznerClientContract;
+use Akira\Hetzner\Data\Action;
 use Akira\Hetzner\Data\Metrics;
 use Akira\Hetzner\Data\Server;
 use Akira\Hetzner\Data\ServerFilter;
+use Akira\Hetzner\Enums\ActionStatus;
 use Akira\Hetzner\Enums\MetricType;
 use Akira\Hetzner\Http\Paginator;
 use Carbon\CarbonImmutable;
@@ -53,5 +55,20 @@ final readonly class ServerResource
         ], fn (string|int|null $value): bool => $value !== null);
 
         return Metrics::fromArray(Arr::array($this->client->get("/servers/{$id}/metrics", $query), 'metrics'));
+    }
+
+    /**
+     * @param  array<int, ActionStatus>  $status
+     * @param  array<int, string>  $sort
+     * @return LazyCollection<int, Action>
+     */
+    public function actions(int $id, array $status = [], array $sort = []): LazyCollection
+    {
+        $query = array_filter([
+            'status' => implode(',', array_map(fn (ActionStatus $actionStatus): string => $actionStatus->value, $status)),
+            'sort' => implode(',', $sort),
+        ], filled(...));
+
+        return $this->paginator->lazy($this->client, "/servers/{$id}/actions", 'actions', $query, Action::fromArray(...));
     }
 }
