@@ -1,0 +1,28 @@
+{
+  "preset": "laravel",
+  "ignore": {
+    "words": [
+      "php",
+      "hetzner",
+      "hcloud",
+      "dto",
+      "paginator",
+      "spatie",
+      "iops",
+      "pps",
+      "ipv4",
+      "ipv6",
+      "nbg1",
+      "fsn1",
+      "hel1",
+      "ash",
+      "hil",
+      "sin",
+      "ipv",
+      "ingoing"
+    ],
+    "paths": [
+      "tests"
+    ]
+  }
+}
