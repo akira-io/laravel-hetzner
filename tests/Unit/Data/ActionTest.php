@@ -32,3 +32,10 @@ it('hydrates a running action without finish time or error', function (): void {
         ->and($action->finished)->toBeNull()
         ->and($action->error)->toBeNull();
 });
+
+it('treats an unknown action status as still running', function (): void {
+    $payload = hetznerFixture('action')['action'];
+    $payload['status'] = 'paused';
+
+    expect(Action::fromArray($payload)->status)->toBe(ActionStatus::Running);
+});

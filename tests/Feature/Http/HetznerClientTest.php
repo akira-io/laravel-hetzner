@@ -6,6 +6,7 @@ use Akira\Hetzner\Contracts\HetznerClientContract;
 use Akira\Hetzner\Exceptions\ConnectionFailedException;
 use Akira\Hetzner\Exceptions\MissingTokenException;
 use Akira\Hetzner\Exceptions\NotFoundException;
+use Akira\Hetzner\Exceptions\RateLimitExceededException;
 use Akira\Hetzner\Exceptions\ServerErrorException;
 use Akira\Hetzner\Hetzner;
 use Akira\Hetzner\Http\HetznerClient;
@@ -137,6 +138,20 @@ it('repeats the query key for list values', function (): void {
     hetznerClient()->get('/servers', ['status' => ['running', 'off'], 'name' => 'web 1', 'page' => 2]);
 
     Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.hetzner.cloud/v1/servers?status=running&status=off&name=web%201&page=2');
+});
+
+it('keeps the rate limit on a 429 that went through the client', function (): void {
+    Http::fake(['*' => Http::response(['error' => ['code' => 'rate_limit_exceeded', 'message' => 'limit reached']], 429, [
+        'RateLimit-Limit' => '3600',
+        'RateLimit-Remaining' => '0',
+        'RateLimit-Reset' => '1735689600',
+    ])]);
+
+    expect(fn (): array => hetznerClient()->get('/servers'))->toThrow(
+        function (RateLimitExceededException $thrown): void {
+            expect($thrown->rateLimit?->remaining)->toBe(0);
+        },
+    );
 });
 
 it('hides the token from dumps', function (): void {
