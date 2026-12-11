@@ -36,5 +36,7 @@ final class HetznerServiceProvider extends PackageServiceProvider
                 $config->integer('hetzner.retry.sleep_ms'),
             );
         });
+
+        $this->app->singleton(Hetzner::class);
     }
 }

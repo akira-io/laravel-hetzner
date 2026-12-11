@@ -58,7 +58,10 @@
     "laravel": {
       "providers": [
         "Akira\\Hetzner\\HetznerServiceProvider"
-      ]
+      ],
+      "aliases": {
+        "Hetzner": "Akira\\Hetzner\\Facades\\Hetzner"
+      }
     }
   },
   "minimum-stability": "dev",
