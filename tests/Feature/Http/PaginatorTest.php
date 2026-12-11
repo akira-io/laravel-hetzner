@@ -63,3 +63,10 @@ it('keeps caller filters on every page', function (): void {
     Http::assertSentCount(2);
     Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.hetzner.cloud/v1/servers?label_selector=env%3Dprod&page=2&per_page=50');
 });
+
+it('stops when next_page does not move forward', function (): void {
+    Http::fake(['*' => Http::response(pageOf([1], 1))]);
+
+    expect(lazyServerIds())->toBe([1]);
+    Http::assertSentCount(1);
+});

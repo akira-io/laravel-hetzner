@@ -34,7 +34,7 @@ final class Paginator
                 }
 
                 $nextPage = Arr::get($payload, 'meta.pagination.next_page');
-                $page = is_int($nextPage) ? $nextPage : null;
+                $page = is_int($nextPage) && $nextPage > $page ? $nextPage : null;
             }
         })->values();
     }
