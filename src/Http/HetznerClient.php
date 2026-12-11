@@ -14,6 +14,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Pipeline\Pipeline;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 use UnexpectedValueException;
@@ -38,7 +39,7 @@ final class HetznerClient implements HetznerClientContract
     public function get(string $path, array $query = []): array
     {
         try {
-            $response = $this->request()->get($path, $query);
+            $response = $this->request()->get($path, $this->queryString($query));
         } catch (ConnectionException $connectionException) {
             throw new ConnectionFailedException('Could not reach the Hetzner API.', previous: $connectionException);
         }
@@ -63,6 +64,21 @@ final class HetznerClient implements HetznerClientContract
     public function rateLimit(): ?RateLimit
     {
         return $this->rateLimit;
+    }
+
+    /**
+     * @param  array<string, scalar|list<scalar>>  $query
+     */
+    private function queryString(array $query): ?string
+    {
+        $pairs = collect($query)->flatMap(
+            fn (mixed $value, string $key): array => array_map(
+                fn (string|int|float|bool $item): string => rawurlencode($key).'='.rawurlencode((string) $item),
+                Arr::wrap($value),
+            ),
+        );
+
+        return $pairs->isEmpty() ? null : $pairs->implode('&');
     }
 
     private function request(): PendingRequest

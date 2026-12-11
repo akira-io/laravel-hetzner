@@ -17,7 +17,7 @@ final class Paginator
     /**
      * @template TItem
      *
-     * @param  array<string, scalar>  $query
+     * @param  array<string, scalar|list<scalar>>  $query
      * @param  Closure(array<array-key, mixed>): TItem  $map
      * @return LazyCollection<int, TItem>
      */

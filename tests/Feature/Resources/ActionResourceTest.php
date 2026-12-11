@@ -27,12 +27,7 @@ it('lists the actions of a server with filters', function (): void {
 
     expect($actions)->toHaveCount(1)
         ->and($actions[0]->id)->toBe(42);
-    Http::assertSent(fn (Request $request): bool => $request->data() === [
-        'status' => 'error,running',
-        'sort' => 'started:desc',
-        'page' => 1,
-        'per_page' => 50,
-    ] && str_starts_with($request->url(), 'https://api.hetzner.cloud/v1/servers/42/actions?'));
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.hetzner.cloud/v1/servers/42/actions?status=error&status=running&sort=started%3Adesc&page=1&per_page=50');
 });
 
 it('lists the actions of a server without filters', function (): void {

@@ -126,3 +126,11 @@ it('resolves the contract from the container with the config token', function ()
     Http::assertSent(fn (Request $request): bool => $request->hasHeader('Authorization', 'Bearer test-token')
         && $request->url() === 'https://api.hetzner.cloud/v1/locations');
 });
+
+it('repeats the query key for list values', function (): void {
+    Http::fake(['*' => Http::response([])]);
+
+    hetznerClient()->get('/servers', ['status' => ['running', 'off'], 'name' => 'web 1', 'page' => 2]);
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.hetzner.cloud/v1/servers?status=running&status=off&name=web%201&page=2');
+});

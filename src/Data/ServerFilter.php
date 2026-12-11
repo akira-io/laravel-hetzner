@@ -20,15 +20,15 @@ final readonly class ServerFilter
     ) {}
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|list<string>>
      */
     public function toQuery(): array
     {
         return array_filter([
             'name' => $this->name,
             'label_selector' => $this->labelSelector,
-            'status' => implode(',', array_map(fn (ServerStatus $status): string => $status->value, $this->status)),
-            'sort' => implode(',', $this->sort),
+            'status' => array_values(array_map(fn (ServerStatus $status): string => $status->value, $this->status)),
+            'sort' => array_values($this->sort),
         ], filled(...));
     }
 }

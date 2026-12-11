@@ -37,14 +37,7 @@ it('sends the filters as query parameters', function (): void {
         sort: ['name:asc', 'id:desc'],
     ))->all();
 
-    Http::assertSent(fn (Request $request): bool => $request->data() === [
-        'name' => 'web-1',
-        'label_selector' => 'env=prod',
-        'status' => 'running,off',
-        'sort' => 'name:asc,id:desc',
-        'page' => 1,
-        'per_page' => 50,
-    ]);
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.hetzner.cloud/v1/servers?name=web-1&label_selector=env%3Dprod&status=running&status=off&sort=name%3Aasc&sort=id%3Adesc&page=1&per_page=50');
 });
 
 it('omits empty filters', function (): void {

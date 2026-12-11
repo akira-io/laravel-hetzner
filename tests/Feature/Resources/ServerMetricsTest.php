@@ -27,7 +27,7 @@ it('requests the metric types for the period', function (): void {
     );
 
     expect($metrics->step)->toBe(300);
-    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.hetzner.cloud/v1/servers/42/metrics?type=cpu%2Cdisk&start=2026-12-01T00%3A00%3A00Z&end=2026-12-02T00%3A00%3A00Z');
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.hetzner.cloud/v1/servers/42/metrics?type=cpu&type=disk&start=2026-12-01T00%3A00%3A00Z&end=2026-12-02T00%3A00%3A00Z');
 });
 
 it('sends the step only when given', function (): void {
@@ -35,7 +35,7 @@ it('sends the step only when given', function (): void {
 
     metricsResource()->metrics(42, [MetricType::Network], CarbonImmutable::parse('2026-12-01T00:00:00Z'), CarbonImmutable::parse('2026-12-02T00:00:00Z'), step: 300);
 
-    Http::assertSent(fn (Request $request): bool => $request['step'] === 300 && $request['type'] === 'network');
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'type=network&') && str_ends_with($request->url(), 'step=300'));
 });
 
 it('converts start and end to utc', function (string $local, string $utc): void {

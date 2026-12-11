@@ -48,11 +48,11 @@ final readonly class ServerResource
         throw_if($types === [], InvalidArgumentException::class, 'At least one metric type is required.');
 
         $query = array_filter([
-            'type' => implode(',', array_map(fn (MetricType $type): string => $type->value, $types)),
+            'type' => array_values(array_map(fn (MetricType $type): string => $type->value, $types)),
             'start' => CarbonImmutable::instance($start)->utc()->toIso8601ZuluString(),
             'end' => CarbonImmutable::instance($end)->utc()->toIso8601ZuluString(),
             'step' => $step,
-        ], fn (string|int|null $value): bool => $value !== null);
+        ], fn (string|int|array|null $value): bool => $value !== null);
 
         return Metrics::fromArray(Arr::array($this->client->get("/servers/{$id}/metrics", $query), 'metrics'));
     }
@@ -65,8 +65,8 @@ final readonly class ServerResource
     public function actions(int $id, array $status = [], array $sort = []): LazyCollection
     {
         $query = array_filter([
-            'status' => implode(',', array_map(fn (ActionStatus $actionStatus): string => $actionStatus->value, $status)),
-            'sort' => implode(',', $sort),
+            'status' => array_values(array_map(fn (ActionStatus $actionStatus): string => $actionStatus->value, $status)),
+            'sort' => array_values($sort),
         ], filled(...));
 
         return $this->paginator->lazy($this->client, "/servers/{$id}/actions", 'actions', $query, Action::fromArray(...));

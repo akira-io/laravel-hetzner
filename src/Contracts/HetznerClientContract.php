@@ -9,7 +9,7 @@ use Akira\Hetzner\Data\RateLimit;
 interface HetznerClientContract
 {
     /**
-     * @param  array<string, scalar>  $query
+     * @param  array<string, scalar|list<scalar>>  $query
      * @return array<array-key, mixed>
      */
     public function get(string $path, array $query = []): array;
