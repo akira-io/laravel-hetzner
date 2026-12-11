@@ -1,0 +1,82 @@
+{
+  "name": "akira/laravel-hetzner",
+  "description": "A strictly typed Laravel client for the Hetzner Cloud API, built on the Laravel HTTP client.",
+  "keywords": ["Akira", "laravel", "hetzner", "hetzner-cloud", "hcloud", "api-client", "servers", "metrics"],
+  "homepage": "https://github.com/akira-io/laravel-hetzner",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Kidiatoliny",
+      "email": "kidiatoliny@akira-io.com",
+      "role": "Developer"
+    }
+  ],
+  "require": {
+    "php": "^8.5",
+    "illuminate/contracts": "^13.0",
+    "spatie/laravel-package-tools": "^1.93.3"
+  },
+  "autoload": {
+    "psr-4": {
+      "Akira\\Hetzner\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Akira\\Hetzner\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "post-autoload-dump": "@composer run prepare",
+    "prepare": "@php vendor/bin/testbench package:discover --ansi",
+    "lint": ["rector", "pint"],
+    "test:lint": "pint --test",
+    "test:refactor": "rector --dry-run",
+    "test:arch": "pest --filter=arch",
+    "test:types": "phpstan",
+    "test:type-coverage": "pest --type-coverage --min=100 --compact",
+    "test:coverage": "pest --parallel --coverage --compact --exactly=100.0",
+    "test:typos": "peck",
+    "test": [
+      "@test:lint",
+      "@test:refactor",
+      "@test:typos",
+      "@test:arch",
+      "@test:types",
+      "@test:coverage",
+      "@test:type-coverage"
+    ]
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {
+      "pestphp/pest-plugin": true,
+      "phpstan/extension-installer": true
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Akira\\Hetzner\\HetznerServiceProvider"
+      ]
+    }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "require-dev": {
+    "driftingly/rector-laravel": "^2.7.3",
+    "larastan/larastan": "^3.16",
+    "laravel/pint": "^1.32.3",
+    "nunomaduro/collision": "^8.9.6",
+    "orchestra/testbench": "^11.3.1",
+    "peckphp/peck": "^0.3.0",
+    "pestphp/pest": "^5.4",
+    "pestphp/pest-plugin-arch": "^5.0",
+    "pestphp/pest-plugin-laravel": "^5.0.1",
+    "pestphp/pest-plugin-type-coverage": "^5.1.2",
+    "phpstan/extension-installer": "^1.4.4",
+    "phpstan/phpstan-deprecation-rules": "^2.0.7",
+    "phpstan/phpstan-phpunit": "^2.1.10",
+    "rector/rector": "^2.9.4"
+  }
+}
